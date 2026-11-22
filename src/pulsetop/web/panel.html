@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PulseTop</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23e11d48' d='M12 21s-7.5-4.6-9.6-9.3C.9 8.3 3 4.5 6.6 4.5c2 0 3.6 1.1 4.4 2.6.8-1.5 2.4-2.6 4.4-2.6 3.6 0 5.7 3.8 4.2 7.2C19.5 16.4 12 21 12 21z'/%3E%3C/svg%3E">
+<style>
+  :root {
+    --bg: #f6f6f4; --card: #ffffff; --ink: #1c1c1e; --muted: #6b6b70; --line: #e4e4e0;
+    --accent: #e11d48; --accent-ink: #ffffff; --ok: #15803d; --warn: #b45309; --bad: #b91c1c;
+    --track: #ececea; --code: #f2f2ef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #141416; --card: #1d1d20; --ink: #ececee; --muted: #9a9aa2; --line: #2e2e33;
+      --accent: #fb7185; --accent-ink: #1a0a0f; --ok: #4ade80; --warn: #fbbf24; --bad: #f87171;
+      --track: #2a2a2f; --code: #18181b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--ink);
+         font: 15px/1.5 "Segoe UI", system-ui, -apple-system, sans-serif; }
+  main { max-width: 980px; margin: 0 auto; padding: 28px 20px 60px; }
+  header { display: flex; align-items: baseline; gap: 12px; margin-bottom: 20px; }
+  header h1 { font-size: 22px; margin: 0; letter-spacing: -.01em; }
+  header h1 span { color: var(--accent); }
+  header small { color: var(--muted); }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .full { grid-column: 1 / -1; }
+  @media (max-width: 760px) { .grid { grid-template-columns: 1fr; } }
+  section { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+  h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted);
+       margin: 0 0 12px; font-weight: 600; }
+  .hero { display: flex; justify-content: space-between; align-items: center; gap: 20px; flex-wrap: wrap; }
+  .big { font-size: 20px; font-weight: 600; }
+  .muted { color: var(--muted); }
+  .ok { color: var(--ok); } .warn { color: var(--warn); } .bad { color: var(--bad); }
+  button { font: inherit; border-radius: 8px; border: 1px solid var(--line); background: var(--card);
+           color: var(--ink); padding: 7px 14px; cursor: pointer; }
+  button:hover { border-color: var(--muted); }
+  button.primary { background: var(--accent); color: var(--accent-ink); border-color: var(--accent);
+                   font-weight: 600; padding: 10px 18px; }
+  button:disabled { opacity: .55; cursor: default; }
+  .bar { height: 6px; background: var(--track); border-radius: 3px; overflow: hidden; margin-top: 8px; }
+  .bar > i { display: block; height: 100%; background: var(--accent); transition: width .4s; }
+  .progress { margin-top: 14px; display: none; }
+  .banner { border: 1px solid var(--warn); color: var(--warn); border-radius: 10px; padding: 10px 14px;
+            margin-bottom: 16px; display: none; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th { text-align: left; font-weight: 600; color: var(--muted); font-size: 12px; padding: 6px 8px;
+       border-bottom: 1px solid var(--line); }
+  td { padding: 7px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  tr:last-child td { border-bottom: 0; }
+  td.num { text-align: right; font-variant-numeric: tabular-nums; }
+  a { color: var(--accent); cursor: pointer; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  ul.plain { list-style: none; margin: 0; padding: 0; }
+  ul.plain li { padding: 6px 0; border-bottom: 1px solid var(--line); display: flex; gap: 10px; }
+  ul.plain li:last-child { border-bottom: 0; }
+  .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; margin-top: 7px; flex: none; }
+  .device { margin-bottom: 12px; }
+  .device .row { display: flex; justify-content: space-between; }
+  form { display: grid; grid-template-columns: 220px 1fr; gap: 10px 14px; align-items: center; }
+  @media (max-width: 760px) { form { grid-template-columns: 1fr; } }
+  label { color: var(--muted); font-size: 14px; }
+  input[type=text], input[type=number] { font: inherit; width: 100%; padding: 7px 10px; border-radius: 8px;
+           border: 1px solid var(--line); background: var(--bg); color: var(--ink); }
+  .actions { grid-column: 1 / -1; display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 6px; }
+  pre { background: var(--code); border: 1px solid var(--line); border-radius: 8px; padding: 12px;
+        max-height: 420px; overflow: auto; font: 12.5px/1.45 Consolas, ui-monospace, monospace; white-space: pre-wrap; }
+  dialog { border: 1px solid var(--line); border-radius: 12px; background: var(--card); color: var(--ink);
+           width: min(900px, 92vw); padding: 18px 20px; }
+  dialog::backdrop { background: rgba(0,0,0,.45); }
+  .check { display: grid; grid-template-columns: 22px 150px 1fr; gap: 8px; padding: 7px 0;
+           border-bottom: 1px solid var(--line); font-size: 14px; }
+  .check:last-child { border-bottom: 0; }
+  .check .fix { grid-column: 3; color: var(--muted); font-size: 13px; }
+  .msg { font-size: 14px; }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1><span>♥</span> PulseTop</h1>
+    <small>v__VERSION__ · tus ❤ de Spotify, en el móvil</small>
+  </header>
+
+  <div class="banner" id="banner"></div>
+
+  <div class="grid">
+    <section class="full">
+      <div class="hero">
+        <div>
+          <div class="big" id="estado-titulo">Cargando…</div>
+          <div class="muted" id="estado-detalle"></div>
+        </div>
+        <button class="primary" id="btn-sync">Sincronizar ahora</button>
+      </div>
+      <div class="progress" id="progreso">
+        <div class="row muted" id="progreso-texto"></div>
+        <div class="bar"><i id="progreso-barra" style="width:0%"></i></div>
+      </div>
+    </section>
+
+    <section>
+      <h2>Móvil · Syncthing</h2>
+      <div id="movil" class="muted">Consultando Syncthing…</div>
+      <div class="actions"><button id="btn-escanear">Escanear carpeta</button>
+        <button id="btn-carpeta">Abrir carpeta</button></div>
+    </section>
+
+    <section>
+      <h2>Últimas canciones nuevas</h2>
+      <ul class="plain" id="nuevas"><li class="muted">Todavía nada.</li></ul>
+    </section>
+
+    <section class="full">
+      <h2>Historial</h2>
+      <table>
+        <thead><tr><th>Cuándo</th><th>Origen</th><th>Resultado</th><th class="num">Nuevas</th>
+          <th class="num">Errores</th><th>Log</th></tr></thead>
+        <tbody id="historial"><tr><td colspan="6" class="muted">Sin sincronizaciones todavía.</td></tr></tbody>
+      </table>
+    </section>
+
+    <section class="full">
+      <h2>Ajustes</h2>
+      <form id="ajustes">
+        <label for="playlist_url">Playlist de Spotify (la de mirror-likes)</label>
+        <input type="text" id="playlist_url" placeholder="https://open.spotify.com/playlist/…">
+        <label for="music_dir">Carpeta de música (la de Syncthing)</label>
+        <input type="text" id="music_dir" placeholder="D:\Música sincronizada">
+        <label for="sync_file">Fichero .spotdl</label>
+        <input type="text" id="sync_file">
+        <label for="filename_template">Nombre de los ficheros</label>
+        <input type="text" id="filename_template">
+        <label for="daily_time">Hora diaria</label>
+        <input type="text" id="daily_time" placeholder="10:00" style="max-width:120px">
+        <label for="max_lookup_errors">Aviso a partir de N sin encontrar</label>
+        <input type="number" id="max_lookup_errors" min="1" style="max-width:120px">
+        <label for="log_retention_days">Días que se guardan los logs</label>
+        <input type="number" id="log_retention_days" min="1" style="max-width:120px">
+        <label>Opciones</label>
+        <div>
+          <div><label><input type="checkbox" id="update_ytdlp"> Actualizar yt-dlp antes de cada sync</label></div>
+          <div><label><input type="checkbox" id="syncthing_enabled"> Avisar a Syncthing y esperar si está recibiendo</label></div>
+          <div><label><input type="checkbox" id="spicetify_enabled"> Usar Spicetify (mirror-likes.js)</label></div>
+          <div><label><input type="checkbox" id="spicetify_full_sync"> mirror-likes repasa todos los ❤ al abrir Spotify</label></div>
+          <div><label><input type="checkbox" id="notify_when_nothing_new"> Avisar también cuando no hay nada nuevo</label></div>
+        </div>
+        <div class="actions">
+          <button type="submit" class="primary">Guardar</button>
+          <button type="button" id="btn-spicetify">Reinstalar mirror-likes y aplicar Spicetify</button>
+          <span class="msg" id="ajustes-msg"></span>
+        </div>
+      </form>
+    </section>
+
+    <section class="full">
+      <h2>Diagnóstico</h2>
+      <div id="diagnostico" class="muted">Comprobando…</div>
+      <div class="actions"><button id="btn-diag">Volver a comprobar</button></div>
+    </section>
+  </div>
+</main>
+
+<dialog id="dlg">
+  <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+    <strong id="dlg-titulo"></strong><button id="dlg-cerrar">Cerrar</button>
+  </div>
+  <pre id="dlg-texto"></pre>
+</dialog>
+
+<script>
+const TOKEN = "__TOKEN__";
+const $ = (id) => document.getElementById(id);
+const CODIGOS = {0: ["ok", "Todo bien"], 1: ["bad", "spotDL se cayó"], 2: ["bad", "yt-dlp desfasado"],
+                 3: ["warn", "Canciones sin encontrar"], 4: ["warn", "No sincronizado"]};
+const BOOLS = ["update_ytdlp", "syncthing_enabled", "spicetify_enabled", "spicetify_full_sync", "notify_when_nothing_new"];
+const TEXTOS = ["playlist_url", "music_dir", "sync_file", "filename_template", "daily_time"];
+const NUMS = ["max_lookup_errors", "log_retention_days"];
+let enMarcha = false;
+
+async function api(ruta, opciones = {}) {
+  const r = await fetch(ruta, {...opciones, headers: {"X-PulseTop-Token": TOKEN, "Content-Type": "application/json"}});
+  const tipo = r.headers.get("Content-Type") || "";
+  const datos = tipo.includes("json") ? await r.json() : await r.text();
+  if (!r.ok) throw new Error(datos.error || r.statusText);
+  return datos;
+}
+const post = (ruta, cuerpo = {}) => api(ruta, {method: "POST", body: JSON.stringify(cuerpo)});
+
+function esc(t) { const d = document.createElement("div"); d.textContent = t ?? ""; return d.innerHTML; }
+
+function cuando(iso) {
+  if (!iso) return "—";
+  const f = new Date(iso), hoy = new Date();
+  const ayer = new Date(hoy); ayer.setDate(hoy.getDate() - 1);
+  const manana = new Date(hoy); manana.setDate(hoy.getDate() + 1);
+  const hora = f.toLocaleTimeString("es-ES", {hour: "2-digit", minute: "2-digit"});
+  const mismo = (a, b) => a.toDateString() === b.toDateString();
+  if (mismo(f, hoy)) return `hoy ${hora}`;
+  if (mismo(f, ayer)) return `ayer ${hora}`;
+  if (mismo(f, manana)) return `mañana ${hora}`;
+  return f.toLocaleDateString("es-ES", {day: "numeric", month: "short"}) + ` ${hora}`;
+}
+
+function pintarEstado(e) {
+  enMarcha = e.en_marcha;
+  $("btn-sync").disabled = enMarcha;
+  $("btn-sync").textContent = enMarcha ? "Sincronizando…" : "Sincronizar ahora";
+  const ban = $("banner");
+  if (e.faltan.length) {
+    ban.style.display = "block";
+    ban.textContent = "Falta configurar: " + e.faltan.join(", ") + ". Rellénalo en Ajustes o ejecuta «pulsetop configurar».";
+  } else ban.style.display = "none";
+
+  const u = e.historial[0];
+  if (enMarcha) {
+    $("estado-titulo").textContent = e.progreso.fase || "Sincronizando…";
+  } else if (u) {
+    const [clase, texto] = CODIGOS[u.codigo] || ["warn", "?"];
+    $("estado-titulo").innerHTML = `<span class="${clase}">${esc(texto)}</span> · ${esc(cuando(u.inicio))}`;
+  } else {
+    $("estado-titulo").textContent = "Aún no se ha sincronizado";
+  }
+  const partes = [];
+  if (u && !enMarcha) partes.push(`${u.nuevas.length} nuevas` + (u.total != null ? ` de ${u.total}` : ""));
+  if (u && u.codigo !== 0 && !enMarcha) partes.push(u.mensaje);
+  if (e.proxima) partes.push(`próxima: ${cuando(e.proxima)}`);
+  $("estado-detalle").textContent = partes.join(" · ");
+
+  const p = e.progreso;
+  $("progreso").style.display = enMarcha ? "block" : "none";
+  if (enMarcha) {
+    const pct = p.total ? Math.round(100 * p.hechas / p.total) : 5;
+    $("progreso-barra").style.width = pct + "%";
+    $("progreso-texto").textContent = `${p.fase}` + (p.total ? ` · ${p.hechas}/${p.total}` : "") +
+      (p.nuevas ? ` · ${p.nuevas} nuevas` : "");
+  }
+
+  const nuevas = e.historial.flatMap(h => h.nuevas.map(n => [n, h.inicio])).slice(0, 12);
+  $("nuevas").innerHTML = nuevas.length
+    ? nuevas.map(([n, f]) => `<li><span style="flex:1">${esc(n)}</span><span class="muted">${esc(cuando(f))}</span></li>`).join("")
+    : '<li class="muted">Todavía nada.</li>';
+
+  $("historial").innerHTML = e.historial.length ? e.historial.slice(0, 15).map(h => {
+    const [clase, texto] = CODIGOS[h.codigo] || ["warn", "?"];
+    return `<tr><td>${esc(cuando(h.inicio))}</td><td class="muted">${esc(h.origen)}</td>
+      <td class="${clase}" title="${esc(h.mensaje)}">${esc(texto)}</td><td class="num">${h.nuevas.length}</td>
+      <td class="num">${h.fallos.length}</td><td><a data-log="${esc(h.log)}">ver</a></td></tr>`;
+  }).join("") : '<tr><td colspan="6" class="muted">Sin sincronizaciones todavía.</td></tr>';
+}
+
+async function refrescar() {
+  try { pintarEstado(await api("/api/estado")); }
+  catch (err) { $("estado-titulo").textContent = "Sin conexión con PulseTop"; $("estado-detalle").textContent = err.message; }
+  setTimeout(refrescar, enMarcha ? 1500 : 10000);
+}
+
+async function movil() {
+  try {
+    const m = await api("/api/movil");
+    if (!m.vivo || !m.carpeta) { $("movil").innerHTML = `<span class="warn">${esc(m.detalle || "Syncthing no disponible")}</span>`; }
+    else if (!m.dispositivos.length) { $("movil").textContent = `«${m.carpeta.label}» no está compartida con ningún dispositivo.`; }
+    else {
+      $("movil").innerHTML = `<div class="muted" style="margin-bottom:8px">Carpeta «${esc(m.carpeta.label)}» · ${esc(m.carpeta.estado)}</div>` +
+        m.dispositivos.map(d => `<div class="device"><div class="row"><span><span class="dot" style="background:${d.conectado ? "var(--ok)" : "var(--muted)"}"></span>
+          ${esc(d.nombre)} <span class="muted">${d.conectado ? "conectado" : "desconectado"}</span></span>
+          <span>${d.completado ?? "?"}%${d.pendientes ? ` · faltan ${d.pendientes}` : ""}</span></div>
+          <div class="bar"><i style="width:${d.completado ?? 0}%"></i></div></div>`).join("");
+    }
+  } catch (err) { $("movil").innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+  setTimeout(movil, 20000);
+}
+
+async function cargarAjustes() {
+  const c = await api("/api/config");
+  TEXTOS.forEach(k => $(k).value = c[k] ?? "");
+  NUMS.forEach(k => $(k).value = c[k] ?? "");
+  BOOLS.forEach(k => $(k).checked = !!c[k]);
+}
+
+async function diagnostico() {
+  $("diagnostico").textContent = "Comprobando…";
+  try {
+    const lista = await api("/api/diagnostico");
+    const icono = {ok: '<span class="ok">✓</span>', aviso: '<span class="warn">!</span>', mal: '<span class="bad">✗</span>'};
+    $("diagnostico").innerHTML = lista.map(c => `<div class="check"><span>${icono[c.estado]}</span><strong>${esc(c.nombre)}</strong>
+      <span>${esc(c.detalle)}</span>${c.arreglo && c.estado !== "ok" ? `<span class="fix">→ ${esc(c.arreglo)}</span>` : ""}</div>`).join("");
+  } catch (err) { $("diagnostico").innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+}
+
+$("btn-sync").onclick = async () => {
+  try { await post("/api/sincronizar"); enMarcha = true; $("btn-sync").disabled = true; }
+  catch (err) { alert(err.message); }
+};
+$("btn-escanear").onclick = async () => { try { await post("/api/escanear"); movil(); } catch (err) { alert(err.message); } };
+$("btn-carpeta").onclick = () => post("/api/abrir-musica").catch(err => alert(err.message));
+$("btn-diag").onclick = diagnostico;
+$("btn-spicetify").onclick = async () => {
+  if (!confirm("Esto reescribe mirror-likes.js y ejecuta «spicetify apply», que reinicia Spotify. ¿Seguimos?")) return;
+  $("ajustes-msg").textContent = "Aplicando Spicetify…";
+  try { const r = await post("/api/spicetify", {aplicar: true}); $("ajustes-msg").textContent = "Hecho.";
+        mostrar("Spicetify", r.detalle.join("\n")); diagnostico(); }
+  catch (err) { $("ajustes-msg").innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+};
+$("ajustes").onsubmit = async (ev) => {
+  ev.preventDefault();
+  const cambios = {};
+  TEXTOS.forEach(k => cambios[k] = $(k).value);
+  NUMS.forEach(k => cambios[k] = $(k).value);
+  BOOLS.forEach(k => cambios[k] = $(k).checked);
+  try { await post("/api/config", cambios); $("ajustes-msg").innerHTML = '<span class="ok">Guardado.</span>'; diagnostico(); }
+  catch (err) { $("ajustes-msg").innerHTML = `<span class="bad">${esc(err.message)}</span>`; }
+};
+document.addEventListener("click", async (ev) => {
+  const nombre = ev.target.dataset?.log;
+  if (!nombre) return;
+  try { mostrar(nombre, await api("/api/log?nombre=" + encodeURIComponent(nombre))); }
+  catch (err) { alert(err.message); }
+});
+function mostrar(titulo, texto) { $("dlg-titulo").textContent = titulo; $("dlg-texto").textContent = texto; $("dlg").showModal(); }
+$("dlg-cerrar").onclick = () => $("dlg").close();
+
+refrescar(); movil(); cargarAjustes(); diagnostico();
+</script>
+</body>
+</html>

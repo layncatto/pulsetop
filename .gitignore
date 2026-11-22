@@ -1,0 +1,10 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+build/
+dist/
+.pytest_cache/
+# Nunca subir exportaciones (llevan tokens y claves)
+*.zip
+*.spotdl

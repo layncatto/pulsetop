@@ -1,0 +1,40 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "pulsetop"
+version = "0.1.0"
+description = "Tus ❤ de Spotify, descargados con spotDL y en el móvil con Syncthing, listos para Namida."
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.10,<3.14"
+authors = [{ name = "layncatto" }]
+keywords = ["spotdl", "spotify", "syncthing", "namida", "music"]
+classifiers = [
+    "Environment :: Win32 (MS Windows)",
+    "Operating System :: Microsoft :: Windows",
+    "Programming Language :: Python :: 3",
+    "Topic :: Multimedia :: Sound/Audio",
+]
+dependencies = [
+    "spotdl>=4.5,<5",
+    "yt-dlp[default]",
+    "pystray>=0.19",
+    "Pillow>=10",
+    # Para poder actualizar yt-dlp dentro del propio entorno de la app.
+    "pip",
+]
+
+[project.urls]
+Homepage = "https://github.com/layncatto/pulsetop"
+
+[project.scripts]
+pulsetop = "pulsetop.cli:main"
+
+[project.gui-scripts]
+# Sin ventana de consola: es lo que arranca con Windows.
+pulsetopw = "pulsetop.cli:main_gui"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pulsetop"]
