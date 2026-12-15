@@ -30,10 +30,10 @@ def proxima(cfg: config.Config, ahora: dt.datetime | None = None,
     objetivo = hoy if ahora >= hoy else hoy - dt.timedelta(days=1)
 
     hechas = [e for e in ejecuciones if dt.datetime.fromisoformat(e["inicio"]) >= objetivo]
-    if any(e.get("codigo") in sync.CODIGOS_DEFINITIVOS for e in hechas):
-        siguiente = objetivo + dt.timedelta(days=1)
-        return siguiente
-    if hechas:  # lo intentó pero sin red o con Syncthing ocupado: reintenta
+    codigos = [e.get("codigo") for e in hechas]
+    if any(c in sync.CODIGOS_DEFINITIVOS for c in codigos) or codigos.count(2) >= sync.INTENTOS_YOUTUBE:
+        return objetivo + dt.timedelta(days=1)
+    if hechas:  # sin red, con Syncthing ocupado o con YouTube rechazando: reintenta
         return dt.datetime.fromisoformat(hechas[0]["inicio"]) + REINTENTO
     return objetivo  # pendiente (puede ser ya)
 
