@@ -81,7 +81,7 @@ pulsetop arranque on|off
 |---|---|---|
 | 0 | Todo bien (como mucho alguna canción sin equivalente en YouTube) | Nada |
 | 1 | spotDL se cayó entero: sin red, Spotify caído, límite de la API… | Se reintenta solo cada 30 min |
-| 2 | YouTube rechaza las descargas: yt-dlp desfasado | Suele arreglarse en la siguiente; si no, mira el log |
+| 2 | YouTube rechaza algunas descargas: control antibots («confirma que no eres un bot») o yt-dlp desfasado | Se reintenta solo cada 30 min, hasta 3 veces al día; lo que quede, al día siguiente |
 | 3 | Varias canciones sin encontrar o sin datos de Spotify | Mira en el log cuáles |
 | 4 | No se ha sincronizado: falta configuración o Syncthing aún está recibiendo | Se reintenta solo cada 30 min |
 

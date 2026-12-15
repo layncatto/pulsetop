@@ -21,12 +21,15 @@ from .config import Config
 CODIGOS = {
     0: "Todo bien",
     1: "spotDL se cayó entero (sin red, Spotify caído…)",
-    2: "YouTube rechaza descargas: casi seguro yt-dlp desfasado",
+    2: "YouTube rechazó algunas descargas (control antibots o yt-dlp desfasado)",
     3: "Varias canciones sin encontrar o sin datos de Spotify",
     4: "No se ha sincronizado",
 }
 # Códigos tras los que no hace falta reintentar hoy.
-CODIGOS_DEFINITIVOS = (0, 2, 3)
+CODIGOS_DEFINITIVOS = (0, 3)
+# El 2 se reintenta pocas veces: el «confirma que no eres un bot» de YouTube suele
+# pasarse a los minutos, pero insistir todo el día lo empeora.
+INTENTOS_YOUTUBE = 3
 
 _RE_ERROR = re.compile(r"^https://open\.spotify\.com/\S+ - (\w+): ")
 _RE_PREVIO = re.compile(r"^\S.* generated an exception: ")

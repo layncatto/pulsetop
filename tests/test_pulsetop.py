@@ -82,6 +82,14 @@ class Horario(unittest.TestCase):
         hechas = [{"inicio": "2026-11-22T10:00:00", "codigo": 1}]
         self.assertEqual(motor.proxima(self.cfg, ahora, hechas), dt.datetime(2026, 11, 22, 10, 30))
 
+    def test_youtube_reintenta_pocas_veces(self):
+        ahora = dt.datetime(2026, 11, 22, 11, 5)
+        # El historial va del más reciente al más antiguo.
+        hechas = [{"inicio": f"2026-11-22T{h}:00", "codigo": 2} for h in ("11:00", "10:30", "10:00")]
+        self.assertEqual(motor.proxima(self.cfg, ahora, hechas[2:]), dt.datetime(2026, 11, 22, 10, 30))
+        self.assertEqual(motor.proxima(self.cfg, ahora, hechas[1:]), dt.datetime(2026, 11, 22, 11, 0))
+        self.assertEqual(motor.proxima(self.cfg, ahora, hechas), dt.datetime(2026, 11, 23, 10, 0))
+
 
 class Syncthing(unittest.TestCase):
     def test_lee_config_xml(self):
